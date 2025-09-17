@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Presentasi Konfigurasi MikroTik & Winbox - Kelompok 5</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Variabel warna */
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --success: #2ecc71;
+        }
+
+        /* Reset dan gaya dasar */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #2c3e50, #1a2530);
+            color: var(--light);
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Container utama */
+        .presentation-container {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        /* Header */
+        .header {
+            padding: 1rem;
+            background-color: rgba(0, 0, 0, 0.4);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            flex-shrink: 0;
+        }
+
+        .logo {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--secondary);
+        }
+
+        .slide-indicator {
+            font-size: 0.9rem;
+            background-color: rgba(0, 0, 0, 0.3);
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+        }
+
+        /* Slide container */
+        .slides-container {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.5s ease, transform 0.5s ease;
+            transform: translateX(100%);
+            text-align: center;
+            overflow-y: auto;
+        }
+
+        .slide.active {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .slide.previous {
+            transform: translateX(-100%);
+        }
+
+        /* Konten slide */
+        .slide-title {
+            font-size: 1.8rem;
+            margin-bottom: 1.5rem;
+            color: var(--secondary);
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            position: relative;
+            padding-bottom: 0.5rem;
+        }
+
+        .slide-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 3px;
+            background: var(--secondary);
+        }
+
+        .slide-content {
+            max-width: 900px;
+            width: 100%;
+            font-size: 1.1rem;
+            line-height: 1.5;
+            background-color: rgba(0, 0, 0, 0.3);
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            margin-bottom: 1rem;
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+            text-align: left;
+        }
+
+        .content-item {
+            background: rgba(52, 152, 219, 0.1);
+            padding: 1.2rem;
+            border-radius: 8px;
+            border-left: 4px solid var(--secondary);
+        }
+
+        .content-item h3 {
+            color: var(--secondary);
+            margin-bottom: 0.8rem;
+            font-size: 1.2rem;
+        }
+
+        /* Navigasi */
+        .navigation {
+            position: fixed;
+            bottom: 1rem;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 0.8rem;
+            z-index: 100;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 0.5rem;
+            border-radius: 30px;
+        }
+
+        .nav-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px solid var(--secondary);
+            color: var(--light);
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn:hover {
+            background: var(--secondary);
+            transform: scale(1.1);
+        }
+
+        /* Progress bar */
+        .progress-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 5px;
+            background: var(--secondary);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        /* Dots indicator */
+        .dots {
+            position: fixed;
+            right: 0.5rem;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+            z-index: 100;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 0.5rem;
+            border-radius: 20px;
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .dot.active {
+            background: var(--secondary);
+            transform: scale(1.3);
+        }
+
+        /* Animasi latar belakang */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.1;
+        }
+
+        .bg-circle {
+            position: absolute;
+            border-radius: 50%;
+            background: var(--secondary);
+            opacity: 0.1;
+            animation: float 15s infinite linear;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(0) rotate(0deg);
+            }
+            100% {
+                transform: translateY(-100vh) rotate(360deg);
+            }
+        }
+
+        /* Gaya khusus untuk tipe konten berbeda */
+        .command {
+            font-family: 'Courier New', Courier, monospace;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 0.4rem 0.8rem;
+            border-radius: 5px;
+            margin: 0.4rem 0;
+            display: block;
+            text-align: left;
+            font-size: 0.9rem;
+        }
+
+        .important {
+            color: var(--accent);
+            font-weight: bold;
+        }
+
+        .team-members {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .member {
+            background: rgba(52, 152, 219, 0.2);
+            padding: 0.8rem 1rem;
+            border-radius: 8px;
+            min-width: 120px;
+            text-align: center;
+            transition: transform 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .member:hover {
+            transform: translateY(-5px);
+            background: rgba(52, 152, 219, 0.3);
+        }
+
+        /* Gaya untuk gambar */
+        .image-container {
+            width: 100%;
+            margin: 1rem 0;
+            text-align: center;
+        }
+
+        .image-container img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .image-container p {
+            margin-top: 0.5rem;
+            font-style: italic;
+            color: #ccc;
+            font-size: 0.9rem;
+        }
+
+        /* Media queries untuk responsivitas */
+        @media (min-width: 768px) {
+            .header {
+                padding: 1rem 2rem;
+            }
+            
+            .logo {
+                font-size: 1.8rem;
+            }
+            
+            .slide-indicator {
+                font-size: 1.2rem;
+                padding: 0.5rem 1rem;
+            }
+            
+            .slide {
+                padding: 2rem;
+            }
+            
+            .slide-title {
+                font-size: 2.5rem;
+                margin-bottom: 2rem;
+            }
+            
+            .slide-content {
+                font-size: 1.4rem;
+                padding: 2rem;
+                max-height: 65vh;
+            }
+            
+            .content-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 2rem;
+            }
+            
+            .content-item {
+                padding: 1.5rem;
+            }
+            
+            .content-item h3 {
+                font-size: 1.4rem;
+            }
+            
+            .navigation {
+                bottom: 2rem;
+            }
+            
+            .nav-btn {
+                width: 50px;
+                height: 50px;
+                font-size: 1.5rem;
+            }
+            
+            .dots {
+                right: 2rem;
+                gap: 0.8rem;
+            }
+            
+            .dot {
+                width: 12px;
+                height: 12px;
+            }
+            
+            .command {
+                padding: 0.5rem 1rem;
+                font-size: 1rem;
+            }
+            
+            .team-members {
+                gap: 1.5rem;
+                margin-top: 2rem;
+            }
+            
+            .member {
+                padding: 1rem 1.5rem;
+                min-width: 150px;
+                font-size: 1rem;
+            }
+            
+            .image-container {
+                margin: 1.5rem 0;
+            }
+            
+            .image-container img {
+                max-height: 400px;
+                object-fit: contain;
+            }
+        }
+
+        @media (min-width: 992px) {
+            .slide-content {
+                max-height: 70vh;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animasi latar belakang -->
+    <div class="bg-animation" id="bgAnimation"></div>
+
+    <div class="presentation-container">
+        <div class="header">
+            <div class="logo">MikroTik & Winbox</div>
+            <div class="slide-indicator">Slide <span id="current-slide">1</span> dari <span id="total-slides">10</span></div>
+        </div>
+
+        <div class="slides-container">
+            <!-- Slide 1: Cover -->
+            <div class="slide active">
+                <h1 class="slide-title">Menghubungkan Dua Komputer dengan MikroTik & Winbox</h1>
+                <div class="slide-content">
+                    <div class="team-members">
+                        <div class="member">Amalia</div>
+                        <div class="member">Ayudia</div>
+                        <div class="member">Arini</div>
+                        <div class="member">Sesah</div>
+                        <div class="member">Kayla</div>
+                        <div class="member">Ridho</div>
+                    </div>
+                    <p style="margin-top: 1.5rem;">Kelompok 5</p>
+                    
+                </div>
+            </div>
+
+            <!-- Slide 2: Agenda -->
+            <div class="slide">
+                <h1 class="slide-title">Agenda Pembahasan</h1>
+                <div class="slide-content">
+                    <div class="content-grid">
+                        <div class="content-item">
+                            <h3><i class="fas fa-network-wired"></i> Topologi Jaringan</h3>
+                            <p>Pemahaman struktur jaringan yang akan dikonfigurasi</p>
+                        </div>
+                        <div class="content-item">
+                            <h3><i class="fas fa-cog"></i> Konfigurasi IP Address</h3>
+                            <p>Langkah-langkah konfigurasi IP pada router</p>
+                        </div>
+                        <div class="content-item">
+                            <h3><i class="fas fa-shield-alt"></i> Firewall Settings</h3>
+                            <p>Menonaktifkan firewall untuk keperluan testing</p>
+                        </div>
+                        <div class="content-item">
+                            <h3><i class="fas fa-route"></i> Routing Statis</h3>
+                            <p>Konfigurasi routing statis antara dua router</p>
+                        </div>
+                        <div class="content-item">
+                            <h3><i class="fas fa-desktop"></i> Client Configuration</h3>
+                            <p>Konfigurasi IP address pada Komputer</p>
+                        </div>
+                        <div class="content-item">
+                            <h3><i class="fas fa-check-circle"></i> Testing</h3>
+                            <p>Pengujian koneksi jaringan</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 3: Topologi Jaringan -->
+            <div class="slide">
+                <h1 class="slide-title">Topologi Jaringan & Alamat IP</h1>
+                <div class="slide-content">
+                    <div class="content-grid">
+                        <div class="content-item">
+                            <h3>PC-A (LAN A)</h3>
+                            <p>IP Address: 192.168.1.1/24</p>
+                            <p>Gateway: 192.168.1.0</p>
+                        </div>
+                        <div class="content-item">
+                            <h3>Router 1 (R1)</h3>
+                            <p>ether1 (LAN A): 192.168.1.1/24</p>
+                            <p>ether2 (ke R2): 10.10.10.1/30</p>
+                        </div>
+                        <div class="content-item">
+                            <h3>Router 2 (R2)</h3>
+                            <p>ether1 (LAN B): 192.168.2.1/24</p>
+                            <p>ether2 (ke R1): 10.10.10.2/30</p>
+                        </div>
+                        <div class="content-item">
+                            <h3>PC-B (LAN B)</h3>
+                            <p>IP Address: 192.168.2.1/24</p>
+                            <p>Gateway: 192.168.2.0</p>
+                        </div>
+                    </div>
+                    <div class="image-container">
+                        <img src="tp.png" alt="Topologi Jaringan">
+                        <p>Gambar Topologi Jaringan</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 4: Konfigurasi R1 -->
+            <div class="slide">
+                <h1 class="slide-title">Konfigurasi IP Address di Router 1 (R1)</h1>
+                <div class="slide-content">
+                    <ol style="text-align: left; padding-left: 1.5rem;">
+                        <li>Login ke R1 menggunakan Winbox</li>
+                        <li>Buka menu <span class="command">IP → Addresses</span></li>
+                        <li>Klik tombol <span class="important">+</span> untuk menambah alamat IP baru</li>
+                        <li>Tambahkan IP untuk LAN A:
+                            <span class="command">Address: 192.168.1.1/24, Interface: ether1</span>
+                        </li>
+                        <li>Tambahkan IP untuk koneksi ke R2:
+                            <span class="command">Address: 10.10.10.1/30, Interface: ether2</span>
+                        </li>
+                    </ol>
+                    <div class="image-container">
+                        <img src="1.png" alt="Antarmuka Winbox - Konfigurasi IP Address">
+                        <p>Gambar Antarmuka Winbox - Konfigurasi IP Address di R1</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 5: Konfigurasi R2 -->
+            <div class="slide">
+                <h1 class="slide-title">Konfigurasi IP Address di Router 2 (R2)</h1>
+                <div class="slide-content">
+                    <ol style="text-align: left; padding-left: 1.5rem;">
+                        <li>Login ke R2 menggunakan Winbox</li>
+                        <li>Buka menu <span class="command">IP → Addresses</span></li>
+                        <li>Klik tombol <span class="important">+</span> untuk menambah alamat IP baru</li>
+                        <li>Tambahkan IP untuk LAN B:
+                            <span class="command">Address: 192.168.2.1/24, Interface: ether1</span>
+                        </li>
+                        <li>Tambahkan IP untuk koneksi ke R1:
+                            <span class="command">Address: 10.10.10.2/30, Interface: ether2</span>
+                        </li>
+                    </ol>
+                    <div class="image-container">
+                        <img src="2.png" alt="Antarmuka Winbox - Konfigurasi IP Address di R2">
+                        <p>Gambar Antarmuka Winbox - Konfigurasi IP Address di R2</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 6: Menonaktifkan Firewall -->
+            <div class="slide">
+                <h1 class="slide-title">Menonaktifkan Firewall</h1>
+                <div class="slide-content">
+                    <p>Untuk mematikan firewall di PC client (Windows):</p>
+                    <ol style="text-align: left; padding-left: 1.5rem;">
+                        <li>Buka Control Panel
+                            <span class="command">Tekan Windows + R → ketik control → Enter</span>
+                        </li>
+                        <li>Masuk ke Windows Defender Firewall
+                            <span class="command">System and Security → Windows Defender Firewall</span>
+                        </li>
+                        <li>Pilih "Turn Windows Defender Firewall on or off"</li>
+                        <li>Matikan Firewall untuk:
+                            <span class="command">Private network settings</span>
+                            <span class="command">Public network settings</span>
+                        </li>
+                    </ol>
+                    <div class="image-container">
+                        <img src="api.png" alt="Windows Firewall Settings">
+                        <p>Gambar Windows Firewall Settings</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 7: Routing Statis -->
+            <div class="slide">
+                <h1 class="slide-title">Konfigurasi Routing Statis di Router 1 (R1)</h1>
+                <div class="slide-content">
+                    <p>Tujuan: Memberi tahu R1 cara mencapai jaringan LAN B (192.168.2.0/24)</p>
+                    <ol style="text-align: left; padding-left: 1.5rem;">
+                        <li>Di R1, buka menu <span class="command">IP → Routes</span></li>
+                        <li>Klik tombol <span class="important">+</span> untuk menambah rute baru</li>
+                        <li>Isi konfigurasi berikut:
+                            <span class="command">Dst. Address: 192.168.2.0/24</span>
+                            <span class="command">Gateway: 10.10.10.2</span>
+                        </li>
+                        <li>Klik <span class="important">OK</span></li>
+                    </ol>
+                    <div class="image-container">
+                        <img src="01.png" alt="Konfigurasi Routing Statis">
+                        <p>Gambar Konfigurasi Routing Statis</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="slide">
+                <h1 class="slide-title">Konfigurasi Routing Statis di Router 2 (R2)</h1>
+                <div class="slide-content">
+                    <p>Tujuan: Memberi tahu R2 cara mencapai jaringan LAN A (192.168.1.0/24)</p>
+                    <ol style="text-align: left; padding-left: 1.5rem;">
+                        <li>Di R2, buka menu <span class="command">IP → Routes</span></li>
+                        <li>Klik tombol <span class="important">+</span> untuk menambah rute baru</li>
+                        <li>Isi konfigurasi berikut:
+                            <span class="command">Dst. Address: 192.168.1.0/24</span>
+                            <span class="command">Gateway: 10.10.10.1</span>
+                        </li>
+                        <li>Klik <span class="important">OK</span></li>
+                    </ol>
+                    <div class="image-container">
+                        <img src="02.png" alt="Konfigurasi Routing Statis">
+                        <p>Gambar Konfigurasi Routing Statis</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 8: Konfigurasi PC Client -->
+            <div class="slide">
+                <h1 class="slide-title">Konfigurasi IP Address di komputer</h1>
+                <div class="slide-content">
+                    <ol style="text-align: left; padding-left: 1.5rem;">
+                        <li>Ketik <span class="command">Win+R</span> → lalu ketik <span class="command">ncpa.cpl</span></li>
+                        <li>Klik kanan pada adapter LAN → <span class="command">Properties</span></li>
+                        <li>Pilih <span class="command">Internet Protocol Version 4 (TCP/IPv4)</span> → <span class="command">Properties</span></li>
+                        <li>Untuk PC-A:
+                            <span class="command">IP address: 192.168.1.2</span>
+                            <span class="command">Subnet mask: 255.255.255.0</span>
+                            <span class="command">Default gateway: 192.168.1.1</span>
+                        </li>
+                        <li>Untuk PC-B:
+                            <span class="command">IP address: 192.168.2.2</span>
+                            <span class="command">Subnet mask: 255.255.255.0</span>
+                            <span class="command">Default gateway: 192.168.2.1</span>
+                        </li>
+                    </ol>
+                </div>
+            </div>
+
+            <!-- Slide 9: Pengujian Koneksi -->
+            <div class="slide">
+                <h1 class="slide-title">Pengujian Koneksi</h1>
+                <div class="slide-content">
+                    <p>Buka Command Prompt (CMD) atau Terminal di masing-masing PC:</p>
+                    <div class="content-grid">
+                        <div class="content-item">
+                            <h3>Dari PC-A</h3>
+                            <span class="command">ping 192.168.2.1</span>
+                        </div>
+                        <div class="content-item">
+                            <h3>Dari PC-B</h3>
+                            <span class="command">ping 192.168.1.1</span>
+                        </div>
+                        <div class="content-item">
+                            <h3>Dari R1</h3>
+                            <span class="command">ping 10.10.10.2</span>
+                        </div>
+                        <div class="content-item">
+                            <h3>Dari R2</h3>
+                            <span class="command">ping 10.10.10.1</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Slide 10: Troubleshooting -->
+<div class="slide">
+    <h1 class="slide-title">Troubleshooting</h1>
+    <div class="slide-content">
+        <div class="content-grid">
+            <div class="content-item">
+                <h3><i class="fas fa-exclamation-triangle"></i> Masalah: Kabel LAN Tidak Terdeteksi di Winbox</h3>
+                <p>Kabel UTP memiliki urutan warna yang salah dalam pembuatan</p>
+                <p>Gejala: DAC terdeteksi sebagai DC</p>
+            </div>
+            <div class="content-item">
+                <h3><i class="fas fa-tools"></i> Solusi: Perbaiki Urutan Kabel UTP</h3>
+                <p>Pastikan menggunakan standar  T568B </p>
+            </div>            
+            <div class="content-item">
+                <h3><i class="fas fa-network-wired"></i> Standar T568B</h3>
+                <p>Urutan: Oranye Putih - Oranye - Hijau Putih - Biru - Biru Putih - Hijau - Coklat Putih - Coklat</p>
+            </div>
+            <div class="content-item">
+                <h3><i class="fas fa-check-circle"></i> Tips Pencegahan</h3>
+                <p>Selalu test kabel dengan cable tester sebelum digunakan</p>
+                <p>Pastikan menggunakan standar yang sama di kedua ujung kabel</p>
+            </div>
+            <div class="content-item">
+                <h3><i class="fas fa-info-circle"></i> Alat yang Diperlukan</h3>
+                <p>Crimping tool, kabel UTP, connector RJ-45, dan cable tester</p>
+            </div>
+        </div>
+
+    </div>
+</div>
+            
+            <div class="slide">
+    <h1 class="slide-title">Kesimpulan</h1>
+    <div class="slide-content">
+        <div class="content-grid">
+            <div class="content-item">
+                <h3><i class="fas fa-check-circle"></i> Keberhasilan Konfigurasi</h3>
+                <p>Jaringan berhasil terhubung dengan menggunakan MikroTik RouterOS dan Winbox melalui konfigurasi routing statis</p>
+            </div>
+            <div class="content-item">
+                <h3><i class="fas fa-network-wired"></i> Konektivitas</h3>
+                <p>Dua jaringan yang terpisah (192.168.1.0/24 dan 192.168.2.0/24) dapat berkomunikasi melalui router</p>
+            </div>
+            <div class="content-item">
+                <h3><i class="fas fa-lightbulb"></i> Pentingnya Routing</h3>
+                <p>Routing statis diperlukan agar router mengetahui jalur menuju network yang tidak terhubung langsung</p>
+            </div>
+            <div class="content-item">
+                <h3><i class="fas fa-cogs"></i> Konfigurasi yang Diperlukan</h3>
+                <p>IP address pada interface, static route, dan konfigurasi client yang tepat merupakan kunci keberhasilan</p>
+            </div>
+            <div class="content-item">
+                <h3><i class="fas fa-shield-alt"></i> Keamanan Jaringan</h3>
+                <p>Menonaktifkan firewall hanya untuk testing, dalam produksi harus dikonfigurasi dengan tepat</p>
+            </div>
+            <div class="content-item">
+                <h3><i class="fas fa-tools"></i> Tools yang Digunakan</h3>
+                <p>Winbox memberikan antarmuka yang user-friendly untuk mengkonfigurasi perangkat MikroTik</p>
+            </div>
+        </div>
+    </div>
+</div>
+            
+            <!-- Slide 10: Terima Kasih -->
+            <div class="slide">
+                <h1 class="slide-title">Terima Kasih</h1>
+                
+            </div>
+        </div>
+
+        <div class="progress-bar"></div>
+
+        <div class="navigation">
+            <div class="nav-btn prev-btn">
+                <i class="fas fa-arrow-left"></i>
+            </div>
+            <div class="nav-btn next-btn">
+                <i class="fas fa-arrow-right"></i>
+            </div>
+        </div>
+
+        <div class="dots" id="dots-container"></div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const slides = document.querySelectorAll('.slide');
+            const prevBtn = document.querySelector('.prev-btn');
+            const nextBtn = document.querySelector('.next-btn');
+            const currentSlideEl = document.getElementById('current-slide');
+            const totalSlidesEl = document.getElementById('total-slides');
+            const progressBar = document.querySelector('.progress-bar');
+            const dotsContainer = document.getElementById('dots-container');
+            
+            let currentSlide = 0;
+            const totalSlides = slides.length;
+            
+            // Set total slides
+            totalSlidesEl.textContent = totalSlides;
+            
+            // Create dots
+            for (let i = 0; i < totalSlides; i++) {
+                const dot = document.createElement('div');
+                dot.classList.add('dot');
+                if (i === 0) dot.classList.add('active');
+                dot.addEventListener('click', () => goToSlide(i));
+                dotsContainer.appendChild(dot);
+            }
+            
+            const dots = document.querySelectorAll('.dot');
+            
+            // Update slide function
+            function updateSlide() {
+                slides.forEach((slide, index) => {
+                    slide.classList.remove('active', 'previous');
+                    if (index === currentSlide) {
+                        slide.classList.add('active');
+                    } else if (index < currentSlide) {
+                        slide.classList.add('previous');
+                    }
+                });
+                
+                dots.forEach((dot, index) => {
+                    dot.classList.remove('active');
+                    if (index === currentSlide) {
+                        dot.classList.add('active');
+                    }
+                });
+                
+                currentSlideEl.textContent = currentSlide + 1;
+                progressBar.style.width = `${((currentSlide + 1) / totalSlides) * 100}%`;
+            }
+            
+            // Navigate to specific slide
+            function goToSlide(n) {
+                currentSlide = n;
+                if (currentSlide < 0) currentSlide = 0;
+                if (currentSlide >= totalSlides) currentSlide = totalSlides - 1;
+                updateSlide();
+            }
+            
+            // Next and previous buttons
+            nextBtn.addEventListener('click', () => goToSlide(currentSlide + 1));
+            prevBtn.addEventListener('click', () => goToSlide(currentSlide - 1));
+            
+            // Keyboard navigation
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'ArrowRight') goToSlide(currentSlide + 1);
+                if (e.key === 'ArrowLeft') goToSlide(currentSlide - 1);
+                if (e.key === 'Home') goToSlide(0);
+                if (e.key === 'End') goToSlide(totalSlides - 1);
+            });
+            
+            // Create background animation
+            const bgAnimation = document.getElementById('bgAnimation');
+            for (let i = 0; i < 20; i++) {
+                const circle = document.createElement('div');
+                circle.classList.add('bg-circle');
+                
+                const size = Math.random() * 100 + 50;
+                circle.style.width = `${size}px`;
+                circle.style.height = `${size}px`;
+                
+                circle.style.left = `${Math.random() * 100}%`;
+                circle.style.top = `${Math.random() * 100}%`;
+                
+                circle.style.animationDuration = `${Math.random() * 20 + 10}s`;
+                circle.style.animationDelay = `-${Math.random() * 20}s`;
+                
+                bgAnimation.appendChild(circle);
+            }
+            
+            // Swipe handling for mobile
+            let touchStartX = 0;
+            let touchEndX = 0;
+            
+            document.addEventListener('touchstart', e => {
+                touchStartX = e.changedTouches[0].screenX;
+            }, false);
+            
+            document.addEventListener('touchend', e => {
+                touchEndX = e.changedTouches[0].screenX;
+                handleSwipe();
+            }, false);
+            
+            function handleSwipe() {
+                const minSwipeDistance = 50;
+                const distance = touchStartX - touchEndX;
+                
+                if (Math.abs(distance) < minSwipeDistance) return;
+                
+                if (distance > 0) {
+                    // Swipe left - next slide
+                    goToSlide(currentSlide + 1);
+                } else {
+                    // Swipe right - previous slide
+                    goToSlide(currentSlide - 1);
+                }
+            }
+            
+            // Initialize
+            updateSlide();
+        });
+        
+        // Di bagian inisialisasi, pastikan totalSlides diupdate menjadi 11
+const totalSlides = 11; // Ganti dari 10 menjadi 11
+    </script>
+</body>
+</html>
